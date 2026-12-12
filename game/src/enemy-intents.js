@@ -45,10 +45,10 @@
   function intentLabel(intent) {
     if (!intent) return '';
     if (intent.kind === 'attack') return '⚔ ' + intent.value + (intent.hits ? '×' + intent.hits : '');
-    if (intent.kind === 'block') return '🛡 ' + intent.value;
-    if (intent.kind === 'buff') return '⬆ +' + intent.value + ' STR';
-    if (intent.steal) return '⬇ −1 ☿';
-    return '⬇ Weak ' + intent.value;
+    if (intent.kind === 'block') return '🛡 BLOCK ' + intent.value;
+    if (intent.kind === 'buff') return '⬆ BUFF +' + intent.value + ' STR';
+    if (intent.steal) return '⬇ STEAL 1 ☿';
+    return '⬇ WEAK ' + intent.value;
   }
 
   function intentTooltip(enemy) {

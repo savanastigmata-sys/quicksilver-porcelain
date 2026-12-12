@@ -29,14 +29,18 @@ for damage + energy, or spend the turn blocking the intent you can see.
 
 - A deck, a hand of 5, a **☿ Mercury** energy counter (3/turn), draw and
   discard piles, Block, Weak, Strength, powers and exhaust.
-- **Enemies with honest intents**: the icon + number above each head
-  (⚔ attack, 🛡 block, ⬆ buff, ⬇ debuff) is exactly its next move.
-- 28 unique cards (attacks, skills, powers), 8 enemy types plus the boss,
+- **Enemies with honest intents**: the labelled pill above each head
+  (⚔ 5×3 attack, 🛡 BLOCK, ⬆ BUFF, ⬇ WEAK) is exactly its next move, and
+  Crack / Block / Weak / Strength chips under each HP bar show every status.
+- 28 unique cards (attacks, skills, powers) with rarity gems
+  (◆ COMMON / UNCOMMON / RARE), 8 enemy types plus the boss,
   12 relics with real effects, 4 choice events, a shop, a rest/upgrade
   kiln, card drafting after every duel, and card upgrades.
 - A branching **map of rooms** (duel / elite / event / kiln / vault / boss)
-  that ends the run, win and lose screens with run stats, a saved run you
-  can continue, synthesized WebAudio sound (no audio files), help and pause.
+  with floor ticks, a YOU marker, walked rooms ticked ✓, and the shortest
+  gold road to the King drawn in — death ends the run. Win and lose screens
+  with run stats, a saved run you can continue, synthesized WebAudio sound
+  (no audio files), help and pause.
 - Keyboard and mouse: click a card then its target, or keys 1–9 to play,
   E/Space to end the turn, H for help, Esc to pause.
 

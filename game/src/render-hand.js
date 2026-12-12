@@ -23,6 +23,10 @@
     if (opts.small) classes.push('card-small');
     var keyHint = opts.keyHint != null ? '<span class="card-key">' + opts.keyHint + '</span>' : '';
     var targetHint = card.target === 'enemy' ? '🎯 target' : card.target === 'all' ? '✳ all enemies' : '◍ self';
+    var rarityGem = card.rarity && card.rarity !== 'starter'
+      ? '<span class="card-rarity rarity-' + card.rarity + '" title="' + card.rarity + ' card">◆ '
+        + card.rarity.toUpperCase() + '</span>'
+      : '';
     return '<button type="button" class="' + classes.join(' ') + '"'
       + (opts.handIndex != null ? ' data-hand-index="' + opts.handIndex + '"' : '')
       + (opts.dataAttr || '')
@@ -30,7 +34,7 @@
       + '<span class="card-cost" title="Mercury cost">' + card.cost + '</span>' + keyHint
       + '<span class="card-name">' + escapeHtml(card.name) + '</span>'
       + '<span class="card-art"><span class="card-glyph">' + card.glyph + '</span>'
-      + '<span class="card-art-cracks"></span></span>'
+      + '<span class="card-art-cracks"></span>' + rarityGem + '</span>'
       + '<span class="card-kind">' + card.kind + ' · ' + targetHint + '</span>'
       + '<span class="card-text">' + escapeHtml(card.text) + '</span>'
       + '</button>';

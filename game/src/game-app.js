@@ -579,13 +579,34 @@
     var run = state.run;
     var reachable = QP.reachableNodes(run.map, run.currentNodeId);
     var floors = run.map.floors;
-    var W = 880, rowH = 71, H = floors.length * rowH + 36;
+    // Row height 82 with r=24 nodes: a label under one room (baseline +40)
+    // now clears the room below it (its circle top sits at +58) — no more
+    // labels printed across the next row of circles.
+    var W = 880, rowH = 82, H = floors.length * rowH + 30;
     function nodePos(node) {
       var row = floors[node.floor];
-      var x = row.length === 1 ? W / 2 : 110 + (W - 220) * node.index / (row.length - 1);
-      var y = H - 56 - node.floor * rowH;
+      var x = row.length === 1 ? W / 2 : 130 + (W - 260) * node.index / (row.length - 1);
+      var y = H - 58 - node.floor * rowH;
       return { x: x, y: y };
     }
+    // Shortest road from where you stand to the King, drawn in gold so the
+    // climb — and how far the crown still is — reads at a glance.
+    var routeEdges = {};
+    (function markRoute() {
+      var start = run.currentNodeId;
+      if (!start) return;
+      var prev = {}, queue = [start], seen = {};
+      seen[start] = true;
+      while (queue.length) {
+        var id = queue.shift();
+        if (id === run.map.bossId) break;
+        run.map.byId[id].next.forEach(function (n) {
+          if (!seen[n]) { seen[n] = true; prev[n] = id; queue.push(n); }
+        });
+      }
+      var cur = run.map.bossId;
+      while (prev[cur]) { routeEdges[prev[cur] + '>' + cur] = true; cur = prev[cur]; }
+    })();
     var edges = '';
     floors.forEach(function (row) {
       row.forEach(function (node) {
@@ -593,12 +614,19 @@
         node.next.forEach(function (nextId) {
           var b = nodePos(run.map.byId[nextId]);
           var live = reachable.indexOf(nextId) >= 0 && (run.currentNodeId === node.id || (!run.currentNodeId && node.floor === 0));
+          var onRoute = !!routeEdges[node.id + '>' + nextId];
           edges += '<path d="M' + a.x + ' ' + a.y + ' Q' + ((a.x + b.x) / 2) + ' ' + ((a.y + b.y) / 2) + ' ' + b.x + ' ' + b.y + '" '
-            + 'class="map-edge' + (live ? ' map-edge-live' : '') + (node.done ? ' map-edge-done' : '') + '"/>';
+            + 'class="map-edge' + (onRoute ? ' map-edge-route' : '') + (live ? ' map-edge-live' : '')
+            + (node.done && !onRoute ? ' map-edge-done' : '') + '"/>';
         });
       });
     });
-    var nodes = '';
+    var floorTicks = floors.map(function (row, f) {
+      var y = H - 58 - f * rowH;
+      return '<text x="36" y="' + (y + 5) + '" class="map-floor-tick">F' + (f + 1) + '</text>'
+        + '<line x1="58" y1="' + y + '" x2="82" y2="' + y + '" class="map-floor-rule"/>';
+    }).join('');
+    var nodes = '', youMarker = '';
     floors.forEach(function (row) {
       row.forEach(function (node) {
         var p = nodePos(node);
@@ -610,11 +638,21 @@
         nodes += '<g class="' + cls + '" ' + (isReachable ? 'data-node-id="' + node.id + '" tabindex="0" role="button"' : '')
           + ' aria-label="' + QP.escapeHtml(meta.label + '. ' + meta.hint) + '">'
           + '<title>' + QP.escapeHtml(meta.label + ' — ' + meta.hint) + '</title>'
-          + '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (node.type === 'boss' ? 36 : 27) + '"/>'
+          + '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (node.type === 'boss' ? 34 : 24) + '"/>'
           + '<text x="' + p.x + '" y="' + (p.y + 8) + '" class="map-node-icon">' + meta.icon + '</text>'
-          + '<text x="' + p.x + '" y="' + (p.y + (node.type === 'boss' ? 56 : 46)) + '" class="map-node-label">' + meta.label + '</text>'
-          + (isCurrent ? '<text x="' + p.x + '" y="' + (p.y - 42) + '" class="map-you">▼ YOU</text>' : '')
+          + (node.done && !isCurrent
+              ? '<text x="' + (p.x + 22) + '" y="' + (p.y - 16) + '" class="map-done-tick">✓</text>' : '')
+          + '<text x="' + p.x + '" y="' + (p.y + (node.type === 'boss' ? 54 : 40)) + '" class="map-node-label">' + meta.label + '</text>'
           + '</g>';
+        if (isCurrent) {
+          // Side pill, drawn after every node: above/below would collide
+          // with the neighbouring rows' circles and labels.
+          var pillX = p.x > W / 2 ? p.x - 108 : p.x + 40;
+          youMarker = '<g class="map-you"><rect x="' + pillX + '" y="' + (p.y - 13)
+            + '" width="68" height="26" rx="13"/>'
+            + '<text x="' + (pillX + 34) + '" y="' + (p.y + 5) + '">'
+            + (p.x > W / 2 ? 'YOU ▶' : '◀ YOU') + '</text></g>';
+        }
       });
     });
     return '<section class="panel map-panel">'
@@ -625,7 +663,7 @@
       + '<svg class="run-map" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Run map">'
       + '<circle cx="' + (W / 2) + '" cy="' + (H / 2) + '" r="' + (H / 2.4) + '" class="map-ring"/>'
       + '<circle cx="' + (W / 2) + '" cy="' + (H / 2) + '" r="' + (H / 3.1) + '" class="map-ring map-ring-dashed"/>'
-      + edges + nodes + '</svg>'
+      + floorTicks + edges + nodes + youMarker + '</svg>'
       + '<div class="map-legend">'
       + Object.keys(QP.NODE_TYPES).map(function (t) {
           return '<span><b>' + QP.NODE_TYPES[t].icon + ' ' + QP.NODE_TYPES[t].label + '</b> ' + QP.NODE_TYPES[t].hint + '</span>';
